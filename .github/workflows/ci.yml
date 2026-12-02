@@ -1,0 +1,22 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  lint:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Verilator
+        run: sudo apt-get update && sudo apt-get install -y verilator
+      - name: Lint (N_CORES=2 and 4)
+        run: |
+          verilator --version
+          for n in 2 4; do
+            verilator --lint-only -Wall \
+              -Wno-UNUSEDSIGNAL -Wno-UNUSEDPARAM -Wno-UNDRIVEN -Wno-PINCONNECTEMPTY \
+              -GN_CORES=$n --top-module dragon_top \
+              verif/lint/waivers.vlt -f verif/lint/files.f
+          done

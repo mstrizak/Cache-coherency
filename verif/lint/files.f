@@ -1,0 +1,16 @@
+rtl/pkg/dragon_pkg.sv
+verif/lint/TOP_RISCV_stub.sv
+rtl/icache/icache.sv
+rtl/cache/dc_tag_state_array.sv
+rtl/cache/dc_data_array.sv
+rtl/cache/dc_plru.sv
+rtl/cache/dc_proc_ctrl.sv
+rtl/cache/dc_snoop_ctrl.sv
+rtl/cache/dcache_dragon.sv
+rtl/bus/bus_arbiter.sv
+rtl/bus/bus_interconnect.sv
+rtl/mem/main_mem.sv
+rtl/mem/ifetch_arb.sv
+rtl/sim/sim_ctrl.sv
+rtl/tile/core_tile.sv
+rtl/top/dragon_top.sv
