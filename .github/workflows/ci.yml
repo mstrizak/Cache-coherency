@@ -20,3 +20,22 @@ jobs:
               -GN_CORES=$n --top-module dragon_top \
               verif/lint/waivers.vlt -f verif/lint/files.f
           done
+
+  unit:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install Verilator and cocotb
+        run: |
+          sudo apt-get update && sudo apt-get install -y verilator
+          pip install "cocotb==1.9.2" pytest
+      - name: Unit tests (every block in verif/unit, seeds 1,2,3)
+        run: |
+          for d in verif/unit/*/; do
+            echo "::group::$d"
+            (cd "$d" && python -m pytest -v test_*.py) || exit 1
+            echo "::endgroup::"
+          done

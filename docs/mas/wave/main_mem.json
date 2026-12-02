@@ -1,0 +1,19 @@
+{ "signal": [
+  { "name": "clk",       "wave": "p......." },
+  [ "L = 1",
+    { "name": "req.valid", "wave": "01.0...." },
+    { "name": "req.addr",  "wave": "x34x....", "data": ["A0", "A1"] },
+    { "name": "ready",     "wave": "1......." },
+    { "name": "rsp.valid", "wave": "0.1.0..." },
+    { "name": "rsp.rdata", "wave": "x.34x...", "data": ["D0", "D1"] }
+  ],
+  [ "L = 3",
+    { "name": "req.valid", "wave": "010....." },
+    { "name": "req.addr",  "wave": "x3x.....", "data": ["A0"] },
+    { "name": "ready",     "wave": "1.0.1..." },
+    { "name": "rsp.valid", "wave": "0...10.." },
+    { "name": "rsp.rdata", "wave": "x...3x..", "data": ["D0"] }
+  ]
+],
+  "head": { "text": "main_mem port handshake" }
+}
