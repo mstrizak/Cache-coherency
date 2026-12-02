@@ -70,6 +70,8 @@ module icache #(
 
     assign sel_word = cache[index][hit_way].inst[word_offset*WORD_WIDTH +: WORD_WIDTH];
 
+    assign replace_way = lru[index]; // LRU decision
+
     // FSM 
     always_ff @(posedge clk or negedge rst_n) begin
         if (~rst_n)
@@ -91,11 +93,10 @@ module icache #(
             end
         end else begin
             if (refill_en) begin
-            replace_way = lru[index]; // LRU decision
             cache[index][replace_way].valid <= 1;
             cache[index][replace_way].tag   <= tag;
             cache[index][replace_way].inst  <= mem_inst_i;
-            lru[index] <= (lru[index] + 1) % NUM_WAYS; // simple round-robin LRU
+            lru[index] <= lru[index] + 2'd1; // simple round-robin (wraps at 4 ways)
         end
         end
     end
@@ -116,6 +117,7 @@ module icache #(
                 refill_en  = 1'b1;
                 next_state = IDLE;
             end
+            default: next_state = IDLE;
         endcase
     end
 

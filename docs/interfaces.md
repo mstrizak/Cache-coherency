@@ -368,6 +368,7 @@ Ports: `clk`, `rst_n`; test status (`done_o[N]`, `tohost_o[N]`, `putchar_*`); de
 2. Fixed `SNOOP_LAT` = 1. Fine while tags are in flip-flops; it would need a handshake if tags
    move to RAM.
 3. I-cache refills through a second memory port instead of the coherent bus. This keeps
-   instruction traffic out of the coherence path; it means no self-modifying code.
+   instruction traffic out of the coherence path; it means no self-modifying code until
+   `FENCE.I` and coherent refills are added (plan.md section 2.6).
 4. 128-bit bus data path (one beat per line). On the FPGA this costs wires only; it can be
    narrowed to 4 beats later without changing the protocol.

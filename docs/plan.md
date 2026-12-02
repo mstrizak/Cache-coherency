@@ -202,6 +202,39 @@ LR/SC needs a per-core reservation that is cleared when a BusUpd to the reserved
 * **MIT 6.823/6.5900 Lab 3** [10]: a classroom snooping/directory exercise that uses Murphi.
 * **Xerox Dragon DynaBus logical specification** [6]: the original source for the protocol.
 
+### 2.6 Self-modifying code (FENCE.I)
+
+RISC-V does not require instruction fetch to see stores automatically. Software must execute
+`FENCE.I` (the Zifencei extension) after writing code and before running it [12]. For code
+written by another hart, the writer stores and fences, and then the hart that will run the code
+executes `FENCE.I`. Supporting self-modifying code therefore means implementing `FENCE.I` so
+that, after it, the fetch path sees the latest stored value. Three things are needed:
+
+1. **The core decodes `FENCE.I`** (opcode `0001111`, funct3 `001`). It waits until its own
+   last store has completed (already true with a blocking D-cache), invalidates its I-cache,
+   then flushes the pipeline and refetches from `PC+4`, because instructions already fetched
+   may be stale.
+2. **The I-cache gets an `inv_all_i` input** that clears all valid bits (one cycle, since the
+   valid bits are flip-flops) and an `inv_done_o` output.
+3. **I-cache refills must see the newest data.** With Dragon this is the real issue: the newest
+   copy of the code can sit dirty in *any* D-cache (M or Sm), and main memory is stale. There
+   are two options:
+   * **A. Write back on FENCE.I.** Each D-cache writes back all its M/Sm lines (a full cache
+     walk), and refills keep using the separate memory port. This only works if the *writing*
+     hart also flushes, so it needs software help on top of the ISA rule. It is slow
+     (32 sets x 4 ways per fence) and does not follow the RISC-V cross-hart rule on its own.
+   * **B. Coherent refills (recommended).** Send I-cache refills through `bus_interconnect` as a
+     new command `CMD_RDONCE`: snooped like BUSRD, the owner Flushes the line, memory is
+     inhibited, but **no state changes** in any D-cache (the I-cache is not a sharer, so it
+     must not make an E line become Sc). `ifetch_arb` then feeds the bus instead of
+     memory port B. With this, `FENCE.I` only needs steps 1 and 2, and it is correct for
+     both same-hart and cross-hart code changes.
+
+Cost of option B: instruction refills compete with data traffic on the bus, so it can be a
+parameter (`COHERENT_IFETCH`) and measured with the performance counters. A fully coherent
+I-cache (snooping BUSUPD) is not needed, because the ISA requires the `FENCE.I` anyway.
+Planned for stage 5, after the base system works.
+
 ---
 
 ## 3. Review of the current repository
@@ -251,7 +284,7 @@ Issues to fix before building on top of the existing code:
 
 **I-cache (`rtl/icache/icache.sv`)**
 
-* `replace_way` is assigned with a blocking assignment inside `always_ff`.
+* ~~`replace_way` is assigned with a blocking assignment inside `always_ff`~~ (fixed together with the Verilator lint warnings).
 * `mem_addr_o` comes from the live `cpu_addr_i` during a miss, so the core must keep the address
   stable. Register it.
 
@@ -352,7 +385,7 @@ Each stage ends with something that runs and is tested, so problems are found ea
 * A MESI variant behind a parameter so the two protocols can be compared on the same workloads.
   This makes a strong results chapter.
 * A extension (AMOs and LR/SC, section 2.4).
-* FPGA bring-up on the Zynq board from `make.tcl`, with UART output.
+* FPGA bring-up on the Zynq-7020 (Z7-20) board, `xc7z020clg400-1`, with UART output. See flow.md, "FPGA flow".
 * Performance features: snoop-priority vs. dual-ported tags, write buffer, split-transaction bus
   (needs transient states, so only once everything else is solid).
 
