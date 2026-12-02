@@ -327,6 +327,8 @@ bus_rsp[0].done     .    .      .      .       1  (shared=1 -> core 0 goes Sc, c
 
 ### 5.12 `main_mem`
 
+Full spec: [mas/main_mem.md](mas/main_mem.md).
+
 Parameters: `MEM_BYTES` (64 KiB), `INIT_FILE` (hex image), `LAT_MIN`, `LAT_MAX`.
 Two ports (`a_*` coherent data, `b_*` instruction refills), each `req_i` (`mem_req_t`),
 `ready_o`, `rsp_o` (`mem_rsp_t`). Random latency in simulation, fixed 1 on FPGA.

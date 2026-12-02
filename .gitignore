@@ -1,0 +1,14 @@
+# simulation outputs
+sim_build/
+__pycache__/
+*.None
+results*.xml
+*.vcd
+*.fst
+# Vivado
+fpga/build/
+fpga/reports/*/
+!fpga/reports/*/.keep
+.Xil/
+*.jou
+*.log
